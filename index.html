@@ -212,6 +212,8 @@ footer{font-family:Inter,sans-serif;font-size:12.5px;color:var(--muted);margin-t
 .detail-nav.prev{left:10px}
 .detail-nav.next{right:10px}
 .detail-nav:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.detail-photo-btn{touch-action:pan-y;-webkit-touch-callout:none}
+#detail-img{-webkit-user-drag:none}
 .card-title-link{cursor:pointer}
 .card-title-link:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 .card-title-link:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:4px}
@@ -1553,25 +1555,47 @@ footer{font-family:Inter,sans-serif;font-size:12.5px;color:var(--muted);margin-t
   }
   if(dPrev) dPrev.addEventListener('click', function(){ stepDetail(-1); });
   if(dNext) dNext.addEventListener('click', function(){ stepDetail(1); });
-  /* Swipe through the set on touch devices (iPhone and iPad): a mostly
-     horizontal swipe on the photo steps it in place, and the tap that
-     follows a real swipe is swallowed so it doesn't also open the
-     lightbox. A plain tap still opens the lightbox, as before. */
-  var swipeStart=null, detailSwiped=false;
+  /* Swipe through the set on touch devices (iPhone and iPad). v2 (Dec 8,
+     2026): the first version waited for touchend, which iOS Safari never
+     delivers once it takes the gesture over for scrolling (it fires
+     touchcancel instead) — so swipes did nothing on Dave's iPad. Now the
+     photo button carries touch-action: pan-y, so the browser keeps
+     vertical scrolling and hands horizontal gestures to the page as
+     pointer events; the step fires mid-gesture, as soon as a horizontal
+     swipe is clear. A touch-event path with scroll-takeover prevention
+     backs it up, and a per-gesture flag keeps the two from double-
+     stepping. The tap that trails a real swipe is swallowed so it
+     doesn't also open the lightbox; a plain tap still does. */
+  var swipeStart=null, detailSwiped=false, swipeStepped=false;
+  function swipeBegin(x, y){ swipeStart={ x: x, y: y }; swipeStepped=false; }
+  function swipeMove(x, y){
+    if(!swipeStart || swipeStepped) return false;
+    var dx=x-swipeStart.x, dy=y-swipeStart.y;
+    if(Math.abs(dx)>48 && Math.abs(dx)>Math.abs(dy)*1.4){
+      swipeStepped=true; detailSwiped=true;
+      if(currentGallery.length>1) stepDetail(dx<0? 1 : -1);
+      setTimeout(function(){ detailSwiped=false; }, 350);
+      return true;
+    }
+    return false;
+  }
+  function swipeReset(){ swipeStart=null; }
   if(dPhotoBtn){
+    if(window.PointerEvent){
+      dPhotoBtn.addEventListener('pointerdown', function(e){ if(e.pointerType!=='mouse') swipeBegin(e.clientX, e.clientY); });
+      dPhotoBtn.addEventListener('pointermove', function(e){ if(swipeStart) swipeMove(e.clientX, e.clientY); });
+      dPhotoBtn.addEventListener('pointerup', swipeReset);
+      dPhotoBtn.addEventListener('pointercancel', swipeReset);
+    }
     dPhotoBtn.addEventListener('touchstart', function(e){
-      swipeStart= (e.touches && e.touches.length===1)? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+      if(e.touches && e.touches.length===1) swipeBegin(e.touches[0].clientX, e.touches[0].clientY);
     }, { passive: true });
-    dPhotoBtn.addEventListener('touchend', function(e){
-      if(!swipeStart) return;
-      var t=e.changedTouches && e.changedTouches[0]; if(!t){ swipeStart=null; return; }
-      var dx=t.clientX-swipeStart.x, dy=t.clientY-swipeStart.y; swipeStart=null;
-      if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)*1.4){
-        detailSwiped=true;
-        if(currentGallery.length>1) stepDetail(dx<0? 1 : -1);
-        setTimeout(function(){ detailSwiped=false; }, 350);
-      }
-    }, { passive: true });
+    dPhotoBtn.addEventListener('touchmove', function(e){
+      if(!swipeStart || !e.touches || !e.touches.length) return;
+      if(swipeMove(e.touches[0].clientX, e.touches[0].clientY) && e.cancelable) e.preventDefault();
+    }, { passive: false });
+    dPhotoBtn.addEventListener('touchend', swipeReset);
+    dPhotoBtn.addEventListener('touchcancel', swipeReset);
   }
   function populateDetail(d){
     currentGallery=d.photos||[]; currentPhotoIdx=0;
