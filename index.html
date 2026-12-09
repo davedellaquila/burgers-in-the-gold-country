@@ -206,6 +206,12 @@ footer{font-family:Inter,sans-serif;font-size:12.5px;color:var(--muted);margin-t
 .gal-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .gal-thumb.active{border-color:var(--gold)}
 .gal-thumb:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.detail-photofig{position:relative}
+.detail-nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(20,14,8,.45);color:#f5ead8;font-size:22px;line-height:1;cursor:pointer;z-index:2}
+.detail-nav[hidden]{display:none}
+.detail-nav.prev{left:10px}
+.detail-nav.next{right:10px}
+.detail-nav:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .card-title-link{cursor:pointer}
 .card-title-link:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 .card-title-link:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:4px}
@@ -1103,6 +1109,8 @@ footer{font-family:Inter,sans-serif;font-size:12.5px;color:var(--muted);margin-t
     <button type="button" class="back-btn" id="detail-back">&larr; Back to all stops</button>
     <figure class="detail-photofig" id="detail-photofig">
       <button type="button" class="detail-photo-btn" id="detail-photo-btn" aria-label="View this location photo full screen"><img id="detail-img" alt=""></button>
+      <button type="button" class="detail-nav prev" id="detail-prev" hidden aria-label="Previous photo">‹</button>
+      <button type="button" class="detail-nav next" id="detail-next" hidden aria-label="Next photo">›</button>
       <figcaption class="credit" id="detail-credit"></figcaption>
     </figure>
     <div class="gal-strip" id="detail-strip" hidden role="group" aria-label="More photos of this place"></div>
@@ -1413,6 +1421,7 @@ footer{font-family:Inter,sans-serif;font-size:12.5px;color:var(--muted);margin-t
   var dPhotoFig=document.getElementById('detail-photofig'), dPhotoBtn=document.getElementById('detail-photo-btn'), dImg=document.getElementById('detail-img'), dCredit=document.getElementById('detail-credit'), dNoPhoto=document.getElementById('detail-nophoto');
   var dPhotoFig2=document.getElementById('detail-photofig2'), dPhotoBtn2=document.getElementById('detail-photo-btn2'), dImg2=document.getElementById('detail-img2'), dCredit2=document.getElementById('detail-credit2');
   var dStrip=document.getElementById('detail-strip');
+  var dPrev=document.getElementById('detail-prev'), dNext=document.getElementById('detail-next');
   var dMeta=document.getElementById('detail-meta'), dTitle=document.getElementById('detail-title'), dPrice=document.getElementById('detail-price'), dSig=document.getElementById('detail-sig'), dClosed=document.getElementById('detail-closed'), dDesc=document.getElementById('detail-desc'), dWhy=document.getElementById('detail-why'), dTags=document.getElementById('detail-tags'), dInfo=document.getElementById('detail-info');
   var dSpecial=document.getElementById('detail-special'), dMenu=document.getElementById('detail-menu');
   var dVisited=document.getElementById('detail-visited');
@@ -1535,6 +1544,34 @@ footer{font-family:Inter,sans-serif;font-size:12.5px;color:var(--muted);margin-t
     dCredit.textContent=p.credit||'';
     dPhotoBtn.setAttribute('aria-label','View photo '+(currentPhotoIdx+1)+' of '+currentGallery.length+' full screen');
     renderStrip();
+    if(dPrev) dPrev.hidden= currentGallery.length<2;
+    if(dNext) dNext.hidden= currentGallery.length<2;
+  }
+  function stepDetail(delta){
+    if(currentGallery.length<2) return;
+    setDetailPhoto((currentPhotoIdx+delta+currentGallery.length)%currentGallery.length);
+  }
+  if(dPrev) dPrev.addEventListener('click', function(){ stepDetail(-1); });
+  if(dNext) dNext.addEventListener('click', function(){ stepDetail(1); });
+  /* Swipe through the set on touch devices (iPhone and iPad): a mostly
+     horizontal swipe on the photo steps it in place, and the tap that
+     follows a real swipe is swallowed so it doesn't also open the
+     lightbox. A plain tap still opens the lightbox, as before. */
+  var swipeStart=null, detailSwiped=false;
+  if(dPhotoBtn){
+    dPhotoBtn.addEventListener('touchstart', function(e){
+      swipeStart= (e.touches && e.touches.length===1)? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    }, { passive: true });
+    dPhotoBtn.addEventListener('touchend', function(e){
+      if(!swipeStart) return;
+      var t=e.changedTouches && e.changedTouches[0]; if(!t){ swipeStart=null; return; }
+      var dx=t.clientX-swipeStart.x, dy=t.clientY-swipeStart.y; swipeStart=null;
+      if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)*1.4){
+        detailSwiped=true;
+        if(currentGallery.length>1) stepDetail(dx<0? 1 : -1);
+        setTimeout(function(){ detailSwiped=false; }, 350);
+      }
+    }, { passive: true });
   }
   function populateDetail(d){
     currentGallery=d.photos||[]; currentPhotoIdx=0;
@@ -1657,7 +1694,7 @@ footer{font-family:Inter,sans-serif;font-size:12.5px;color:var(--muted);margin-t
       if(c && c.dataset.id) goToDetail(c.dataset.id);
     });
   });
-  if(dPhotoBtn) dPhotoBtn.addEventListener('click', function(){ if(currentPhoto) openViewerData(currentPhoto, dPhotoBtn, currentGallery, currentPhotoIdx); });
+  if(dPhotoBtn) dPhotoBtn.addEventListener('click', function(){ if(detailSwiped) return; if(currentPhoto) openViewerData(currentPhoto, dPhotoBtn, currentGallery, currentPhotoIdx); });
   if(dPhotoBtn2) dPhotoBtn2.addEventListener('click', function(){ if(currentPhoto2) openViewerData(currentPhoto2, dPhotoBtn2); });
   var backBtn=document.getElementById('detail-back'), backBtn2=document.getElementById('detail-back-2');
   if(backBtn) backBtn.addEventListener('click', goBack);
