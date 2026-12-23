@@ -255,6 +255,24 @@ footer{font-family:Inter,sans-serif;font-size:12.5px;color:var(--muted);margin-t
 .menunotes .menu-note{margin:10px 0 0;color:var(--muted)}
 #detail-view .menunotes{font-size:14.5px;margin-top:16px}
 </style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+/* Stop maps (Dave, Dec 23, 2026): a map on every stop's detail page and
+   one consolidated map at the bottom of the listings. Leaflet, built to
+   the fleet's catalogue-map rules: ~42px invisible hit circles around
+   the dots on the consolidated map, and keyless dark tiles in dark mode
+   via the Places pages' filter recipe under the OS setting. */
+#burgers-map{height:440px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--chip);position:relative;z-index:0}
+#detail-map{height:300px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--chip);position:relative;z-index:0}
+#detail-map-wrap{margin-top:18px}
+.bmap-pop{font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.45}
+.bmap-pop b{font-size:15px}
+.bmap-pop a{font-weight:600}
+@media (prefers-color-scheme: dark){
+  .leaflet-container .leaflet-tile-pane{filter:brightness(.72) invert(100%) hue-rotate(180deg) contrast(1.5) saturate(.45)}
+}
+@media (max-width:640px){ #burgers-map{height:360px} }
+</style>
 </head>
 <body>
 <div class="wrap" id="list-view">
@@ -1100,6 +1118,12 @@ footer{font-family:Inter,sans-serif;font-size:12.5px;color:var(--muted);margin-t
   </div>
 </section>
 
+<section class="section" id="all-stops-map">
+  <h2>Every stop on one map</h2>
+  <p style="color:var(--muted);margin-top:0">All 45 stops, pinned where they sit &#8212; Nevada City to Walker, Lincoln to South Lake Tahoe. Tap a dot for the stop, and jump from there to its own page.</p>
+  <div id="burgers-map" aria-label="Map of all 45 burger stops"></div>
+</section>
+
 <footer>
   <p><strong>Sources &amp; verification — Nov 22, 2026.</strong> Diamondback Grill (diamondbackgrillsonora.com; 93 S Washington St, Sonora), Mel &amp; Faye's Diner, Jackson (31 Hwy 49/88; Moo Burger since 1956), 88 Giant Burgers To Go, Pine Grove (19845 CA-88), Cavana's Pub &amp; Grub, Sutter Creek (36 Main St), Jamestown Frosty (18358 Main St, since 1969), Ikeda's, Auburn (13500 Lincoln Way), Bootleggers, Auburn (210 Washington St), Old Town Grill, Placerville (444 Main St), Shoestring, Placerville (1320 Broadway), South Pine Cafe, Grass Valley (102 Richardson St), Friar Tuck's / Sherwood, Nevada City (111 N Pine St), Frosty, Angels Camp (290 S Main St), Sizemore Country Store, Volcano (sizemorecountrystore.com; 16146 Main St; est. 1852), Kennedy's Pioneer Burger, Pioneer (22536 CA-88), Cook's Station, Pioneer (cooksstation.com; 31950 State Highway 88, Pioneer, CA 95666; <a href="tel:+12092952244" aria-label="Call (209) 295-2244">(209) 295-2244</a>; founded 1863 as a stage stop, toll house and Pony Express stop on the Amador–Nevada Wagon Road; generates its own power; hand-formed patties — classic cheeseburger, mushroom-Swiss, bacon-blue specialty burgers, Patty Melt, plus reviewer-named “The Eric Burger” and “John's Burger”; burgers lunch only, breakfast to ~11 AM/noon; open daily 7–2, Fri–Sun to 3, year-round; no priced menu published online — $ band from Yelp's published price level only, no specific burger price printed), Ham's Station, Pioneer (34950 State Highway 88, Pioneer, CA 95666; <a href="tel:+12092954267" aria-label="Call (209) 295-4267">(209) 295-4267</a>; established 1855 as Foster's Trading Post, later Smith's Hotel, bought by Alonzo C. Ham; toll/way station, 2018 historical marker on site; closed 2017, revived under new ownership; hand-pressed Ham's Burger, Wilderness Burger and open-face Chili Cheese Burger — confirmed by reviews through November 2025; Thu–Sun only, Thu 8:30–4, Fri–Sun 8:30–6, year-round, plus summer BBQ nights; no website linked — its listed site returned a 404 on Nov 22, 2026 and its Facebook page is the active channel; the sole price on record comes from an outdated menu, which is why no specific price is printed and no price band is carried), Marlene &amp; Glen's Diner / Dead Fly Diner, Plymouth (deadflydiner.com; 18726 Hwy 49 at the roundabout; Johnny's Western Burger via Visit Amador's Amador Burger Route), Webster's Country Burger Drive-In, Clements / Lockeford area (websterscountryburgerdrivein.shop; 18737 E Hwy 88, Clements, CA 95227; <a href="tel:+12097593368" aria-label="Call (209) 759-3368">(209) 759-3368</a>; since 1967; Tue–Sun 10–8, closed Mon; Western Wrangler, shakes &amp; root beer), The Kitchen at Helwig Winery, Plymouth (helwigwinery.com/the-kitchen; 11555 Shenandoah Rd; <a href="tel:+12092455200" aria-label="Call (209) 245-5200">(209) 245-5200</a>; THE DAVE — 6 oz American Wagyu, bacon onion jam, smoked Gouda, roasted garlic mayo — via Helwig's own Kitchen page and Visit Amador's Amador Burger Route; Fri–Mon 11–4; 21+ only), Gold Leaf Bistro at Ironstone Vineyards, Murphys (ironstonevineyards.com/gold-leaf-bistro; 1894 Six Mile Rd; <a href="tel:+12097281251" aria-label="Call (209) 728-1251">(209) 728-1251</a>; hand-crafted burgers on the bistro's own page; Thu 11–3, Fri–Sat 11–4, Sun 11–3), Villa Toscano Winery Bistro, Plymouth (villatoscano.com/Bistro; 10600 Shenandoah Rd; <a href="tel:+12092453800" aria-label="Call (209) 245-3800">(209) 245-3800</a>; Shenandoah Gourmet Burger — ½ lb ground chuck, white cheddar, garlic herb aioli, BBQ sauce; lunch daily), The End of Nowhere, Amador City (14204 Main St; <a href="tel:+12092678345" aria-label="Call (209) 267-8345">(209) 267-8345</a>; EON Special Grind $16 — 6.5 oz secret blend of Angus beef, lamb, bison &amp; American Wagyu, House style with caramelized onions, Dijon aioli &amp; white American cheese; Rendic Ranch Regenerative Beef $20; Beyond Veggie $16; Spicy &amp; Mushroom Swiss styles; current special Red, White &amp; Bleu $16; all burgers over mesquite charcoal to medium-rare unless otherwise specified; Fri–Sat 12–8, Sun 12–6; verified Nov 22, 2026 from Dave's own photos of the printed menu, special card and sidewalk sign at the restaurant — superseding the June menu photo — plus Visit Amador's Amador Burger Route), Wise Villa Winery, Lincoln (wisevillawinery.com; 4200 Wise Rd; <a href="tel:+19165430323" aria-label="Call (916) 543-0323">(916) 543-0323</a>; Signature Burger — 6 oz Angus/short-rib blend, green goddess aïoli, white cheddar; burgers not served after 5 PM), Walker Burger, Coleville (walker-burger.com; 107008 US Highway 395, Coleville, CA 96107; <a href="tel:+15304952219" aria-label="Call (530) 495-2219">(530) 495-2219</a>; Walker Burger with secret sauce, famous shakes; seasonal Apr/May–Oct, 11–7, closed Tue; closed for the season as of late November), Cutthroat Tavern, Markleeville (cutthroattavern.com; 14830 CA-89, Markleeville, CA 96120; <a href="tel:+15306941862" aria-label="Call (530) 694-1862">(530) 694-1862</a> — the number in the edible Reno-Tahoe Winter 2026 feature and the tavern's own listing data; an older …1865 number lingering on stale listings was not used; Cutthroat Tavern Burger $18 and 1862 Cowboy Bacon Burger $23 via the tavern's Toast online menu; the bison-elk-boar “Beast” via reviews; open daily 11:30–8; Alpine County's oldest establishment, roots to 1862; formerly Cutthroat Brewing Company, reopened under new owners), Rojo's Tavern, South Lake Tahoe (rojos-tavern.com/menu; 3091 Harrison Ave; <a href="tel:+15305414960" aria-label="Call (530) 541-4960">(530) 541-4960</a>; American Burger $16, Alpine Burger $17; since 1975), Sno-Flake Drive-In, South Lake Tahoe (3059 Lake Tahoe Blvd; <a href="tel:+15306000824" aria-label="Call (530) 600-0824">(530) 600-0824</a>; Tahoe Burger; since 1961; $$ band from listing price levels and reviewer-reported prices — no current priced menu published), Tahoe Bros Charbroiled Burgers, South Lake Tahoe (2660 Lake Tahoe Blvd Unit 11; <a href="tel:+15306000896" aria-label="Call (530) 600-0896">(530) 600-0896</a>; Bacon Cheddar T Bros Burger $18.19 and House Burger $14.29 via its DoorDash menu; opened May 2024 by three cooks from the closed Izzy's Burger Spa), Cold Water Brewery &amp; Grill, South Lake Tahoe (tahoecoldwaterbrewery.com; 2544 Lake Tahoe Blvd; <a href="tel:+15305444677" aria-label="Call (530) 544-4677">(530) 544-4677</a>; CW Burger $21), California Burger Company, South Lake Tahoe (caburgerco.com/menu; 1001 Heavenly Village Way Suite 2B; <a href="tel:+15303148404" aria-label="Call (530) 314-8404">(530) 314-8404</a>; The Californian $27 — the guide's first $$$$), Giant Burger, Arnold (giantburgerarnold.com; 846 Highway 4, Arnold, CA 95223; <a href="tel:+12097951594" aria-label="Call (209) 795-1594">(209) 795-1594</a>; A-frame diner since 1968; Wed–Sun 11–7; $$ band from listing price levels — signature price not published online), The Lube Room Saloon, Dorrington (theluberoom.com; 3431 CA-4, Dorrington, CA 95223; <a href="tel:+12097952118" aria-label="Call (209) 795-2118">(209) 795-2118</a>; Lube Burger $14.50, Mega Lube Burger $21.50, Mushroom Swiss Lube Burger $17.50, Lube Patty Melt $16.50 and Veggie Burger $14.50 via the venue's own current menu fetched Nov 22, 2026 — all with secret sauce and homemade chips; $$ band off the $14.50 signature; open daily from 11 AM, kitchen to about 8–9 PM, bar later on weekends, year-round with no winter closure — a post-snow-play stop, running events in October 2026; the building was an auto garage / lube station for decades before becoming a bar in 1977, beside the historic Dorrington Hotel on the Ebbetts Pass Scenic Byway; about 4.6 stars across roughly 950 Google reviews; prices from an unrelated online-ordering page surfacing near this venue in search results are not its menu and were not used), Lake Alpine Lodge, Bear Valley (lakealpinelodge.com/amenities; 4000 Highway 4; <a href="tel:+12097536350" aria-label="Call (209) 753-6350">(209) 753-6350</a>; Alpine Burger $19 off the lodge's own 2026 menu; seasonal — kitchen's last day Sep 27, 2026, typically reopens late May; closed for the season as of late November), Lucky Beaver, Bar &amp; Burger, Stateline, NV (luckybeaver.com; 31 US-50, Stateline, NV 89449; <a href="tel:+17755807770" aria-label="Call (775) 580-7770">(775) 580-7770</a>; open 24 hours, year-round; independently owned two-location Nevada group — Stateline since 2012, Reno since 2014; Pat LaFrieda ½-lb patties; 50-day dry-aged prime-rib Signature burgers $24 and Famous Steak Burgers $19–24 — Jackpot $24, Stack the Deck $22 — via the Stateline menu crawled Nov 2026), Burger Lounge, South Lake Tahoe (burgerloungeintahoe.com — the venue's own site; aggregators wrongly link the unrelated San Diego chain's burgerlounge.com, which was not used; 717 Emerald Bay Rd; <a href="tel:+15305422010" aria-label="Call (530) 542-2010">(530) 542-2010</a>; local and independent since 2012; standalone next to Camp Richardson, not the resort's dining room; Heavenly Burger signature, plus Smokehouse, El Camino, Jiffy and an elk burger; year-round on a reduced shoulder-season schedule, Thu–Mon ~11 AM–6/7 PM, closed Tue–Wed; no priced menu verified — $$ band from October 2026 review and local-guide evidence of roughly $10–15 only, no specific price printed), Bert's Café, South Lake Tahoe (bertscafe.com; 1146 Emerald Bay Rd; <a href="tel:+15305443434" aria-label="Call (530) 544-3434">(530) 544-3434</a>; family-run since 2002; daily 7 AM–2 PM, year-round; dedicated “Handmade Burgers” lunch section, fresh hand-pressed ½-lb patties, Mountain Burger; no current burger price verified — no band and no specific price printed), Flight Deck Grill &amp; Golf Club, South Lake Tahoe (flightdecktahoe.com; 1901 Lisa Maloff Wy, Suite 105; <a href="tel:+15306000622" aria-label="Call (530) 600-0622">(530) 600-0622</a>; at Lake Tahoe Airport — not the golf course; “Golf Club” refers to its indoor golf simulators; opened summer 2025, local and independent; Mon–Sat 11 AM–9 PM, Sun 10 AM–9 PM, year-round; ½-lb Overland beef via the current Toast ordering menu, updated Oct 5, 2026 — Plain $18, Bacon Swiss $21, Mediterranean $22, FlightDeckBurg $22; the cheaper specials online are from the predecessor restaurant, ~2017–2019, and were not used). Also checked Nov 22, 2026 and not added as regular burger stops: Andis Wines, Plymouth (current food menu: flatbreads / charcuterie, no regular burger), Vino Noceto, Plymouth (no burger on current menu), Sobon Estate, Plymouth (tasting / picnic, no kitchen burger), Hinterhaus Distilling, Arnold (tasting room — its own listing states “No food service”; locations database only, not a burger stop), Izzy's Burger Spa, South Lake Tahoe (closed fall 2023; its cooks now run Tahoe Bros), Five Guys and Port of Subs, South Lake Tahoe (national chains, left out under the guide's independents-only rule). Hours and menus change seasonally — confirm before a special trip. Added Nov 23, 2026: Buena Vista Store &amp; Saloon, Ione (5864 Buena Vista Rd), and Acorn Ridge Casino — Old Roots Bar, Plymouth (17500 Hwy 49; cheeseburger and price from the casino's own Old Roots menu).</p>
   <p><strong>Location photos — Nov 22, 2026.</strong> Masthead: the burger at Rojo's Tavern, South Lake Tahoe, from the tavern's own website (rojos-tavern.com). Photos are real photos of each place (storefront / exterior), sourced from public listings and venue sites and credited under each photo: Ikeda's (Travels with Elle), Bootleggers (Family Destinations Guide), South Pine Cafe (Localoria listing), Friar Tuck's (Nevada City Chamber of Commerce), Wise Villa (Wise Villa Winery), Old Town Grill &amp; Shoestring &amp; Frosty–Angels Camp (Google listings), 88 Giant Burgers (DogTrekker / Google Places), Kennedy's Pioneer Burger (Yelp listing), Mel &amp; Faye's (Yosemite Gold Country), Sizemore (World Atlas), Cavana's &amp; Diamondback Grill (Family Destinations Guide), Dead Fly Diner (ClubExpress Plymouth photo), Helwig (Helwig Winery), Villa Toscano (Yelp listing), The End of Nowhere (Dave Dell'Aquila), Webster's (Wheree listing), Ironstone (California.com), Jamestown Frosty (Menu-Pick listing), Walker Burger (Mono County Tourism), Cutthroat Tavern (Cutthroat Tavern), Rojo's Tavern (Yelp listing), Sno-Flake Drive-In (Family Destinations Guide), Cold Water Brewery &amp; Grill (Cold Water Brewery &amp; Grill), California Burger Company (lodging listing), Giant Burger — Arnold (Giant Burger), Lake Alpine Lodge (Lake Alpine Lodge). No usable real photo was found for Acorn Ridge Casino — Old Roots Bar, Tahoe Bros Charbroiled Burgers, Cook's Station, Ham's Station, Lucky Beaver, Burger Lounge, Bert's Café, Buena Vista Store &amp; Saloon, Flight Deck Grill or The Lube Room Saloon, so those ten cards carry no photo.</p>
@@ -1132,6 +1156,7 @@ footer{font-family:Inter,sans-serif;font-size:12.5px;color:var(--muted);margin-t
     <div class="menunotes" id="detail-menu" hidden></div>
     <div class="tags" id="detail-tags"></div>
     <section class="detail-info" id="detail-info" aria-label="Visit details"></section>
+    <div id="detail-map-wrap" hidden><div id="detail-map" aria-label="Map of this stop"></div></div>
     <div class="card-actions detail-actions">
       <button type="button" class="visited-btn" id="detail-visited" aria-pressed="false">Mark as visited</button>
       <button type="button" class="share-btn" id="detail-share" aria-label="Share this place"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="M7 8l5-5 5 5"/><path d="M5 13v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg><span class="share-label">Share</span></button>
@@ -1942,6 +1967,147 @@ footer{font-family:Inter,sans-serif;font-size:12.5px;color:var(--muted);margin-t
 
   updatePillCounts();
   renderAgVisited();
+})();
+</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+/* Self-update check (fleet standing rule, Dec 6, 2026): iOS home-screen
+   apps have no working reload, so the page checks ITSELF. BUILD is this
+   copy's stamp — bump it on EVERY ship. On load and on every return to
+   the foreground the page fetches its own URL with cache:'no-store'; if
+   the served stamp differs it reloads ONCE through a cache-busted ?v=
+   URL (hash and on-device state ride along). A session guard makes a
+   second reload for the same stamp impossible; with a detail page open,
+   a quiet pill offers the refresh by tap instead of yanking the page. */
+var BUILD = '202612231310';
+(function(){
+  var GUARD = 'burgers.reloadedFor';
+  function servedBuild(html){ var m = /var BUILD = '([0-9]+)'/.exec(html); return m ? m[1] : null; }
+  function bustUrl(v){ return location.pathname + '?v=' + v + location.hash; }
+  function showPill(v){
+    if(document.getElementById('upd-pill')) return;
+    var b = document.createElement('button');
+    b.id = 'upd-pill'; b.type = 'button'; b.textContent = 'New version \u2014 tap to refresh';
+    b.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:9999;background:#241a12;color:#fffaf0;border:none;border-radius:999px;padding:11px 18px;font-size:14px;font-weight:600;box-shadow:0 4px 18px rgba(0,0,0,.35);cursor:pointer;font-family:Inter,system-ui,sans-serif';
+    b.addEventListener('click', function(){ try{ sessionStorage.setItem(GUARD, v); }catch(e){} location.replace(bustUrl(v)); });
+    document.body.appendChild(b);
+  }
+  function check(){
+    if(!window.fetch) return;
+    fetch(location.pathname, {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(html){
+      var v = servedBuild(html);
+      if(!v || v === BUILD) return;
+      var dv = document.getElementById('detail-view');
+      var already = false;
+      try{ already = sessionStorage.getItem(GUARD) === v; }catch(e){}
+      if((dv && !dv.hidden) || already){ showPill(v); return; }
+      try{ sessionStorage.setItem(GUARD, v); }catch(e){}
+      location.replace(bustUrl(v));
+    }).catch(function(){});
+  }
+  check();
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) check(); });
+})();
+</script>
+<script>
+/* Stop maps (Dave, Dec 23, 2026): every stop's detail page carries a map
+   centered on the stop at street level, and the listings close with one
+   consolidated map of all 45 stops. Coordinates: the locations
+   database's own pins where it holds them, the rest geocoded by business
+   name + town (the guide's standing rule — a name search lands on the
+   business's own pin; a raw street-address geocode can land across the
+   street). The two winery pins Dave flagged are settled: Helwig rides
+   its database pin on Shenandoah Rd; Villa Toscano's address-interpola-
+   tion landed in downtown Plymouth, so its pin is the winery's own
+   full-address match up Shenandoah Rd, between town and Helwig, as the
+   road numbers say it should sit. */
+(function(){
+  if(!window.L) return;
+  var COORDS = {"ikeda-s-california-country-market": [38.927939,-121.055074],"bootleggers-old-town-tavern": [38.895661,-121.078995],"south-pine-cafe": [39.220208,-121.062268],"friar-tuck-s-now-the-sherwood": [39.262796,-121.018775],"old-town-grill": [38.729034,-120.80056],"shoestring": [38.731971,-120.782273],"gibson-s-roadhouse-cafe": [38.491191,-120.513184],"mel-and-faye-s-diner": [38.348221,-120.775357],"sizemore-country-store": [38.441838,-120.630707],"the-kitchen-at-helwig-winery": [38.531117,-120.811746],"buena-vista-store-and-saloon": [38.294183,-120.913467],"frosty-angels-camp": [38.079263,-120.554742],"diamondback-grill": [37.984231,-120.382215],"jamestown-frosty": [37.956002,-120.422189],"patio-drive-in": [38.1982,-120.6865],"murphys-pourhouse": [38.1379,-120.463],"giant-burger-arnold": [38.256862,-120.347133],"the-lube-room-saloon": [38.30093,-120.27707],"lake-alpine-lodge": [38.4787,-120.0031],"rojo-s-tavern": [38.940968,-119.977584],"sno-flake-drive-in": [38.937684,-119.977334],"cold-water-brewery-and-grill": [38.925231,-119.986213],"california-burger-company": [38.955394,-119.944036],"lucky-beaver-bar-and-burger": [38.96111,-119.9403],"burger-lounge": [38.92021,-120.01343],"flight-deck-grill-and-golf-club": [38.89257,-119.99852],"cutthroat-tavern": [38.694695,-119.780413],"cook-s-station": [38.52653,-120.43346],"ham-s-station": [38.5444407,-120.3770807],"wise-villa-winery-and-restaurant": [38.924202,-121.22396],"kennedy-s-pioneer-burger": [38.43583,-120.548413],"villa-toscano-winery-the-bistro": [38.50596,-120.82313],"the-end-of-nowhere": [38.419146,-120.824435],"gold-leaf-bistro-ironstone-vineyards": [38.120246,-120.470108],"angie-s-place": [38.298251,-120.704737],"crazy-eddie-s-panini-grill": [38.192515,-120.676011],"gooney-s-bar-and-grill": [38.19635,-120.680774],"tahoe-bros-charbroiled-burgers": [38.927422,-119.981771],"bert-s-caf": [38.908568,-120.002439],"walker-burger": [38.513333,-119.469653],"88-giant-burgers-to-go": [38.41329,-120.658509],"cavana-s-pub-and-grub": [38.392774,-120.802757],"acorn-ridge-casino-old-roots-bar": [38.4634,-120.8567],"marlene-and-glen-s-diner-the-dead-fly-diner": [38.48132,-120.84464],"webster-s-country-burger-drive-in": [38.19127,-121.08742]};
+  function slugify(s){ return (s||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''); }
+  function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  var TOWN = {};
+  document.querySelectorAll('tr[data-agvis]').forEach(function(tr){
+    var tds = tr.querySelectorAll('td');
+    if(tds.length >= 2) TOWN[tr.getAttribute('data-agvis')] = tds[1].textContent.trim();
+  });
+  var INFO = {};
+  document.querySelectorAll('article.card').forEach(function(card){
+    var h3 = card.querySelector('h3'); if(!h3) return;
+    var id = slugify(h3.textContent);
+    var det = card.querySelector('.details');
+    var addr = '';
+    if(det){ addr = (det.textContent||'').split('\u260e')[0].replace(/^\s*\ud83d\udccd\s*/,'').trim(); }
+    INFO[id] = { name: h3.textContent.trim(), addr: addr };
+  });
+  var TILE = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  var ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  function dot(map, ll){
+    return L.circleMarker(ll, {radius:6, color:'#ffffff', weight:2, fillColor:'#9c3d1e', fillOpacity:.95}).addTo(map);
+  }
+  /* --- the consolidated map --- */
+  var allMap = null;
+  function initAll(){
+    if(allMap) return;
+    var el = document.getElementById('burgers-map'); if(!el) return;
+    allMap = L.map(el, {scrollWheelZoom:false});
+    L.tileLayer(TILE, {maxZoom:19, attribution:ATTR}).addTo(allMap);
+    var pts = [];
+    Object.keys(COORDS).forEach(function(id){
+      var c = COORDS[id]; if(!c) return;
+      var ll = L.latLng(c[0], c[1]); pts.push(ll);
+      var info = INFO[id] || {name:id};
+      var pop = '<div class="bmap-pop"><b>' + esc(info.name.split(' \u2014 ')[0]) + '</b>'
+        + (TOWN[id] ? '<br>' + esc(TOWN[id]) : '')
+        + '<br><a href="#/place/' + id + '">View the stop \u2192</a></div>';
+      var hit = L.circleMarker(ll, {radius:21, stroke:false, fillOpacity:0, interactive:true}).addTo(allMap);
+      hit.bindPopup(pop);
+      L.circleMarker(ll, {radius:6, color:'#ffffff', weight:2, fillColor:'#9c3d1e', fillOpacity:.95, interactive:false}).addTo(allMap);
+    });
+    if(pts.length) allMap.fitBounds(L.latLngBounds(pts), {padding:[28,28], maxZoom:11});
+    allMap.on('focus', function(){ allMap.scrollWheelZoom.enable(); });
+    allMap.on('blur', function(){ allMap.scrollWheelZoom.disable(); });
+  }
+  var mapEl = document.getElementById('burgers-map');
+  if(mapEl){
+    if('IntersectionObserver' in window){
+      var io = new IntersectionObserver(function(es){
+        es.forEach(function(e){ if(e.isIntersecting){ initAll(); io.disconnect(); } });
+      }, {rootMargin:'240px'});
+      io.observe(mapEl);
+    } else { initAll(); }
+  }
+  /* --- the detail-page map --- */
+  var dMap = null;
+  function renderDetail(){
+    var dv = document.getElementById('detail-view');
+    var wrap = document.getElementById('detail-map-wrap');
+    var el = document.getElementById('detail-map');
+    if(!dv || !wrap || !el || dv.hidden) return;
+    var m = /^#\/place\/(.+)$/.exec(location.hash || '');
+    var id = m ? m[1] : null;
+    var c = id ? COORDS[id] : null;
+    if(!c){ wrap.hidden = true; return; }
+    wrap.hidden = false;
+    if(dMap){ dMap.remove(); dMap = null; }
+    dMap = L.map(el, {scrollWheelZoom:false});
+    L.tileLayer(TILE, {maxZoom:19, attribution:ATTR}).addTo(dMap);
+    var ll = L.latLng(c[0], c[1]);
+    dMap.setView(ll, 15);
+    var info = INFO[id] || {name:id, addr:''};
+    var pop = '<div class="bmap-pop"><b>' + esc(info.name.split(' \u2014 ')[0]) + '</b>'
+      + (info.addr ? '<br>' + esc(info.addr) : '') + '</div>';
+    dot(dMap, ll).bindPopup(pop);
+    setTimeout(function(){ if(dMap) dMap.invalidateSize(); }, 60);
+    dMap.on('focus', function(){ dMap.scrollWheelZoom.enable(); });
+    dMap.on('blur', function(){ dMap.scrollWheelZoom.disable(); });
+  }
+  var dvEl = document.getElementById('detail-view');
+  if(dvEl && 'MutationObserver' in window){
+    new MutationObserver(function(){ renderDetail(); }).observe(dvEl, {attributes:true, attributeFilter:['hidden']});
+  }
+  window.addEventListener('hashchange', function(){ setTimeout(renderDetail, 30); });
+  if(dvEl && !dvEl.hidden) renderDetail();
 })();
 </script>
 </body>
