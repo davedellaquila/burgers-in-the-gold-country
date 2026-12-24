@@ -89,6 +89,11 @@ h1{font-family:"Playfair Display",Georgia,serif;font-size:clamp(38px,6vw,64px);l
 .filters button .pcount{background:rgba(24,19,12,.10);border-radius:999px;padding:1px 7px;margin-left:7px;font-size:12px;font-weight:700}
 .filters button.active .pcount{background:rgba(255,255,255,.25)}
 .ag-vis{text-align:center;color:var(--gold);font-weight:700;font-size:17px}
+.agsort{font:inherit;color:inherit;background:none;border:0;padding:2px 0;cursor:pointer;text-transform:inherit;letter-spacing:inherit;display:inline-flex;align-items:center;gap:5px}
+.agsort:hover{text-decoration:underline}
+.agsort:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+th[data-sort="asc"] .agsort::after{content:"\25B2";font-size:9px;color:var(--gold)}
+th[data-sort="desc"] .agsort::after{content:"\25BC";font-size:9px;color:var(--gold)}
 .visited-notice{position:fixed;left:50%;bottom:18px;transform:translate(-50%,16px);width:min(520px,calc(100% - 32px));background:var(--ink);color:var(--bg);border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 14px 40px rgba(20,16,8,.35);opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease;z-index:90}
 .visited-notice.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .visited-notice p{margin:0;font-size:14.5px;line-height:1.45}
@@ -1064,8 +1069,8 @@ footer{font-family:Inter,sans-serif;font-size:12.5px;color:var(--muted);margin-t
   <h2>At a glance — for the locations database</h2>
   <p style="color:var(--muted);margin-top:0">The same 45 stops, in database-ready form. These are the entries to add or verify in the locations database alongside this guide — including Webster's on Highway 88, Cook's Station and Ham's Station east of Pioneer, the three Highway 4 stops, the nine South Lake Tahoe stops, Cutthroat Tavern and Walker Burger over the crest, and the five winery kitchens: Helwig, Villa Toscano, The End of Nowhere, Ironstone and Wise Villa.</p>
   <div class="tablewrap">
-  <table>
-    <thead><tr><th>Place</th><th>Town</th><th>County</th><th>Signature burger</th><th>Type</th><th>Visited</th></tr></thead>
+  <table id="ag-table">
+    <thead><tr><th><button type="button" class="agsort">Place</button></th><th><button type="button" class="agsort">Town</button></th><th><button type="button" class="agsort">County</button></th><th><button type="button" class="agsort">Signature burger</button></th><th><button type="button" class="agsort">Type</button></th><th><button type="button" class="agsort">Visited</button></th></tr></thead>
     <tbody>
       <tr data-agvis="ikeda-s-california-country-market"><td>Ikeda's Country Market</td><td>Auburn</td><td>Placer</td><td>Famous Big Burger</td><td>Market &amp; grill</td><td class="ag-vis"></td></tr>
       <tr data-agvis="bootleggers-old-town-tavern"><td>Bootleggers Old Town Tavern</td><td>Auburn</td><td>Placer</td><td>Bootlegger Burger</td><td>Tavern</td><td class="ag-vis"></td></tr>
@@ -1972,6 +1977,51 @@ footer{font-family:Inter,sans-serif;font-size:12.5px;color:var(--muted);margin-t
 </script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
+/* At-a-glance table sorting (Dave, Dec 24, 2026): tap a column header to
+   sort ascending, tap it again for descending — the standard two-state
+   toggle, no third state. The active column carries the arrow and
+   aria-sort; the choice persists on this device. */
+(function(){
+  var table = document.getElementById('ag-table'); if(!table) return;
+  var tbody = table.querySelector('tbody'); if(!tbody) return;
+  var ths = Array.prototype.slice.call(table.querySelectorAll('thead th'));
+  var KEY = 'burgers-ag-sort-v1';
+  var state = null;
+  try{ var raw = window.localStorage.getItem(KEY); if(raw) state = JSON.parse(raw); }catch(e){}
+  function keyFor(row, col){
+    var td = row.children[col]; if(!td) return '';
+    if(col === 5) return td.textContent.indexOf('\u2713') >= 0 ? '1' : '0';
+    return td.textContent.trim();
+  }
+  function apply(col, dir){
+    var rows = Array.prototype.slice.call(tbody.rows);
+    var decorated = rows.map(function(r, i){ return {r: r, i: i, k: keyFor(r, col)}; });
+    decorated.sort(function(a, b){
+      var c = a.k.localeCompare(b.k, 'en', {numeric: true, sensitivity: 'base'});
+      if(c === 0) return a.i - b.i;
+      return dir === 'desc' ? -c : c;
+    });
+    decorated.forEach(function(d){ tbody.appendChild(d.r); });
+    ths.forEach(function(th, i){
+      if(i === col){ th.setAttribute('data-sort', dir); th.setAttribute('aria-sort', dir === 'asc' ? 'ascending' : 'descending'); }
+      else { th.removeAttribute('data-sort'); th.removeAttribute('aria-sort'); }
+    });
+    state = {col: col, dir: dir};
+    try{ window.localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  }
+  ths.forEach(function(th, i){
+    var btn = th.querySelector('.agsort'); if(!btn) return;
+    btn.addEventListener('click', function(){
+      if(state && state.col === i && state.dir === 'asc') apply(i, 'desc');
+      else apply(i, 'asc');
+    });
+  });
+  if(state && typeof state.col === 'number' && state.col >= 0 && state.col < ths.length && ths[state.col].querySelector('.agsort'))
+    apply(state.col, state.dir === 'desc' ? 'desc' : 'asc');
+})();
+</script>
+<script>
+
 /* Self-update check (fleet standing rule, Dec 6, 2026): iOS home-screen
    apps have no working reload, so the page checks ITSELF. BUILD is this
    copy's stamp — bump it on EVERY ship. On load and on every return to
@@ -1980,7 +2030,7 @@ footer{font-family:Inter,sans-serif;font-size:12.5px;color:var(--muted);margin-t
    URL (hash and on-device state ride along). A session guard makes a
    second reload for the same stamp impossible; with a detail page open,
    a quiet pill offers the refresh by tap instead of yanking the page. */
-var BUILD = '202612231310';
+var BUILD = '202612241509';
 (function(){
   var GUARD = 'burgers.reloadedFor';
   function servedBuild(html){ var m = /var BUILD = '([0-9]+)'/.exec(html); return m ? m[1] : null; }
