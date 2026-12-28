@@ -29,6 +29,8 @@ h1{font-family:"Playfair Display",Georgia,serif;font-size:clamp(38px,6vw,64px);l
 .draftbar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
 .pill{font-family:Inter,sans-serif;font-size:13px;font-weight:600;padding:8px 12px;border-radius:999px;background:var(--chip);border:1px solid var(--line)}
 .pill.gold{background:var(--gold-bg)} .pill.rust{background:var(--rust-bg)}
+.pillx{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;margin-left:7px;border:1.5px solid currentColor;border-radius:50%;font-size:11px;line-height:1;font-weight:700;vertical-align:middle;cursor:pointer;flex:none;opacity:.8}
+.pillx:hover{opacity:1}
 .heromain{display:flex;gap:24px;align-items:flex-start}
 .heromain .lede{flex:1 1 auto;max-width:660px;margin:0}
 .signrail{display:flex;flex-direction:column;gap:14px;flex:0 0 auto;margin-left:auto;padding:2px 0 2px 20px;border-left:1px solid var(--line)}
@@ -2159,6 +2161,32 @@ var BUILD = '202612241509';
   }
   window.addEventListener('hashchange', function(){ setTimeout(renderDetail, 30); });
   if(dvEl && !dvEl.hidden) renderDetail();
+})();
+</script>
+<script>
+/* Clear circled-x on the active non-All filter pill (fleet rule, Dave, Dec 28, 2026):
+   the x resets the region/type filter to All stops; it is painted onto the active
+   button in both filter bars (main controls + slimbar) and re-painted after clicks. */
+(function(){
+  function paint(){
+    document.querySelectorAll('.filters button .pillx').forEach(function(x){ x.remove(); });
+    document.querySelectorAll('.filters button.active').forEach(function(b){
+      var k = b.getAttribute('data-filter');
+      if(!k || k === 'all') return;
+      var x = document.createElement('span');
+      x.className = 'pillx'; x.setAttribute('role', 'button'); x.setAttribute('aria-label', 'Clear filter'); x.innerHTML = '&#10005;';
+      b.appendChild(x);
+    });
+  }
+  document.addEventListener('click', function(e){
+    var x = e.target.closest ? e.target.closest('.pillx') : null;
+    if(!x || !x.closest('.filters')) return;
+    e.stopPropagation(); e.preventDefault();
+    var all = document.querySelector('.filters button[data-filter="all"]');
+    if(all) all.click();
+  }, true);
+  document.addEventListener('click', function(){ setTimeout(paint, 0); });
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint); else paint();
 })();
 </script>
 </body>
