@@ -2186,6 +2186,16 @@ var BUILD = '202612241509';
     e.stopPropagation(); e.preventDefault();
     var all = document.querySelector('.filters button[data-filter="all"]');
     if(all) all.click();
+    /* Pill-clear landing (Dave, Dec 28, 2026): land at the top of the
+       results \u2014 the count line at the top of the viewport, under the
+       slimbar when it is showing. */
+    var cEl = document.getElementById('count');
+    if(cEl) requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      var slim = document.getElementById('slimbar');
+      var off = (slim && slim.classList.contains('on')) ? slim.offsetHeight + 18 : 8;
+      var y = cEl.getBoundingClientRect().top + (window.scrollY || 0) - off;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    }); });
   }, true);
   document.addEventListener('click', function(){ setTimeout(paint, 0); });
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint); else paint();
