@@ -1234,14 +1234,15 @@ footer{font-family:Inter,sans-serif;font-size:12.5px;color:var(--muted);margin-t
       if(known){ filter=saved.filter; setActiveFilterButton(); }
     }
   }
+  function sNorm(s){ return (s||'').toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/'/g,'').replace(/&/g,' and ').replace(/[-.\/]/g,' ').replace(/\s+/g,' ').trim(); }
   function apply(){
     updateSearchClear();
-    var q=(search.value||'').toLowerCase().trim(), shown=0;
+    var q=sNorm(search.value), shown=0;
     cards.forEach(function(c){
       var okF = filter==='all' || c.dataset.region===filter || c.dataset.type===filter;
       if(filter==='stand') okF = c.dataset.type==='stand';
       if(filter==='pub') okF = c.dataset.type==='pub';
-      var text=(c.textContent+' '+(c.dataset.search||'')).toLowerCase();
+      var text=sNorm(c.textContent+' '+(c.dataset.search||''));
       var okQ=!q||text.indexOf(q)>-1;
       var okV=!hideVisited || !c.classList.contains('visited');
       var show=okF&&okQ&&okV; c.classList.toggle('hidden',!show); if(show) shown++;
@@ -1908,13 +1909,14 @@ footer{font-family:Inter,sans-serif;font-size:12.5px;color:var(--muted);margin-t
   function cardId(c){ var h=c.querySelector('h3'); return slugifyLocal(h? h.textContent : 'stop'); }
   function hideVisitedOn(){ var b=document.getElementById('hide-visited'); return !!(b && b.getAttribute('aria-pressed')==='true'); }
 
+  function sNorm(s){ return (s||'').toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/'/g,'').replace(/&/g,' and ').replace(/[-.\/]/g,' ').replace(/\s+/g,' ').trim(); }
   function updatePillCounts(){
     var searchEl=document.getElementById('search');
-    var q=((searchEl && searchEl.value)||'').toLowerCase().trim();
+    var q=sNorm(searchEl && searchEl.value);
     var visited=readVisited(), hv=hideVisitedOn();
     var tally={all:0};
     document.querySelectorAll('.card').forEach(function(c){
-      var text=(c.textContent+' '+(c.dataset.search||'')).toLowerCase();
+      var text=sNorm(c.textContent+' '+(c.dataset.search||''));
       if(q && text.indexOf(q)===-1) return;
       if(hv && visited[cardId(c)]) return;
       tally.all++;
