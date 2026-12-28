@@ -1301,14 +1301,18 @@ footer{font-family:Inter,sans-serif;font-size:12.5px;color:var(--muted);margin-t
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ layoutColumns(); });
 
   restoreFilterState(); apply();
-  document.querySelectorAll('.filters button').forEach(function(b){ b.addEventListener('click',function(){ document.querySelectorAll('.filters button').forEach(function(x){x.classList.remove('active')}); b.classList.add('active'); filter=b.dataset.filter; saveFilterState(); apply(); }); });
+  function landOnResults(){ /* Pill-change landing (Dave, Dec 28, 2026): every filter change settles at the top of the results — the count line at the top of the viewport, under the slimbar when it is showing. */
+    var cEl=document.getElementById('count'); if(!cEl) return;
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ var slim=document.getElementById('slimbar'); var off=(slim&&slim.classList.contains('on'))?slim.offsetHeight+18:8; var y=cEl.getBoundingClientRect().top+(window.scrollY||0)-off; window.scrollTo({top:Math.max(0,y),behavior:'smooth'}); }); });
+  }
+  document.querySelectorAll('.filters button').forEach(function(b){ b.addEventListener('click',function(){ document.querySelectorAll('.filters button').forEach(function(x){x.classList.remove('active')}); b.classList.add('active'); filter=b.dataset.filter; saveFilterState(); apply(); landOnResults(); }); });
   search.addEventListener('input',function(){ saveFilterState(); apply(); });
   search.addEventListener('search',function(){ saveFilterState(); apply(); });
   search.addEventListener('keydown',function(e){ if(e.key==='Escape'&&search.value){ e.preventDefault(); search.value=''; saveFilterState(); apply(); search.focus(); } });
   if(searchClear){ searchClear.addEventListener('click',function(){ search.value=''; saveFilterState(); apply(); search.focus(); }); }
   if(hideVisitedBtn){ hideVisitedBtn.addEventListener('click',function(){ hideVisited=!hideVisited; renderHideVisited(); saveFilterState(); apply(); }); }
   var resetBtn=document.getElementById('reset-filters');
-  if(resetBtn){ resetBtn.addEventListener('click',function(){ filter='all'; search.value=''; hideVisited=false; renderHideVisited(); setActiveFilterButton(); clearFilterState(); apply(); }); }
+  if(resetBtn){ resetBtn.addEventListener('click',function(){ filter='all'; search.value=''; hideVisited=false; renderHideVisited(); setActiveFilterButton(); clearFilterState(); apply(); landOnResults(); }); }
 
   /* Visited tracker — saved in this browser only (localStorage), keyed per stop */
   var STORE_KEY='burgers-gold-country-visited-v1';
